@@ -37,9 +37,9 @@ p <- ggplot(df, aes(x = year, y = percent / 100)) +
   geom_line(color = unname(govorit_moskva_palette[["Wall Teal"]]), linewidth = 0.8) +
   geom_point(color = unname(govorit_moskva_palette[["Wall Teal"]]), size = 2) +
   scale_y_continuous(labels = label_percent(), limits = c(0, 1)) +
-  scale_x_continuous(breaks = df$year) +
+  scale_x_continuous(breaks = seq(1950, 1980, by = 5)) +
   labs(x = NULL, y = "Households with a TV set (%)") +
-  theme_shot_distance(axis.text.x = element_text(angle = 30, hjust = 1))
+  theme_shot_distance()
 
 ggsave(out_path, p, width = 8, height = 5, dpi = 300)
 cat(sprintf("Wrote %s\n", out_path))

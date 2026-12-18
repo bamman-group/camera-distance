@@ -36,7 +36,10 @@ ARTICLE_FIGURES <- c(
   "aspect_ratio_prevalence_popular.png",
   "mcu_gender_diff_popular.png",
   "mcu_gender_diff_prestige.png",
-  "mcu_gender_diff_indie.png"
+  "mcu_gender_diff_indie.png",
+  "acquisition_by_decade_popular.png",
+  "acquisition_by_decade_prestige.png",
+  "acquisition_by_decade_indie.png"
 )
 
 figure_path <- function(name) {
@@ -143,7 +146,8 @@ plot_collection_categories <- function(df, collection, ylim = NULL) {
                scales = if (is.null(ylim)) "free_y" else "fixed") +
     scale_y_continuous(labels = label_percent(), limits = ylim) +
     labs(x = NULL, y = "Prevalence (%)", title = COLLECTION_LABELS[[collection]]) +
-    theme_shot_distance(plot.title = element_text(size = 16, face = "bold"))
+    theme_shot_distance(plot.title = element_text(size = 16, face = "bold"),
+                        panel.spacing.x = unit(2, "lines"))
 }
 
 

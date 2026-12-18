@@ -359,6 +359,12 @@ class Predictions:
                 yield movie_id, rows
 
 
+def _strip_mp4(movie_id):
+    """Drop a trailing .mp4 only: some ids (Internet Archive films) contain
+    ".mp4" mid-string, e.g. ia.The+Merry+Widow+(1925).mp4_tt0016104."""
+    return movie_id[:-len(".mp4")] if movie_id.endswith(".mp4") else movie_id
+
+
 def load_all_preds(agg):
     movie_index, y_index = {}, {}
     prob_keys = []
@@ -374,7 +380,7 @@ def load_all_preds(agg):
                 prob_keys.append(key)
         block = {
             "movie_code": np.fromiter(
-                (movie_index.setdefault(f["id"].replace(".mp4", ""), len(movie_index)) for f in frames),
+                (movie_index.setdefault(_strip_mp4(f["id"]), len(movie_index)) for f in frames),
                 dtype=np.int32, count=n),
             "fno": np.fromiter((f["fno"] for f in frames), dtype=np.int64, count=n),
             "y": np.fromiter(

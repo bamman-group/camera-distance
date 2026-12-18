@@ -323,13 +323,14 @@ def main():
     agg = load_aggregate(args.aggregate)
     predicted_ids = load_predicted_ids(args.film_level)
     pf, movie_ids = load_person_frame_counts(args.person_frame_counts)
+    live_action = ~in_movies(pf, movie_ids, {row["id"] for row in agg if row["is_animated"]})
 
     intermediate_dir = pathlib.Path(args.intermediate_dir)
     intermediate_dir.mkdir(parents=True, exist_ok=True)
     article_dir = pathlib.Path(args.article_dir)
     article_dir.mkdir(parents=True, exist_ok=True)
 
-    mcu_test = mcu_gender_gap_test(pf, pf["is_popular"])
+    mcu_test = mcu_gender_gap_test(pf, pf["is_popular"] & live_action)
     print(
         f"MCU rate, women - men (popular, {mcu_test['n_movies']} movies with both genders): "
         f"{mcu_test['male_mean']*100:.1f}% (M) vs {mcu_test['female_mean']*100:.1f}% (W), "
@@ -338,11 +339,11 @@ def main():
     )
     write_csv(intermediate_dir / "mcu_gender_gap_test.csv", [mcu_test])
 
-    popular_rates = paired_gender_rates(pf, pf["is_popular"], "all years", "period")
+    popular_rates = paired_gender_rates(pf, pf["is_popular"] & live_action, "all years", "period")
     write_gender_rate_table(
         article_dir / "gender_rate_table_popular.tex",
         popular_rates,
-        description="characters in popular films, across all years",
+        description="characters in popular live-action films, across all years",
         label="gender-rate-popular",
     )
     write_csv(intermediate_dir / "gender_rate_popular.csv", popular_rates)
@@ -377,7 +378,7 @@ def main():
 
     by_year = []
     for collection in ("popular", "prestige", "indie"):
-        for row in paired_gender_rates(pf, pf[f"is_{collection}"], pf["year"], "year"):
+        for row in paired_gender_rates(pf, pf[f"is_{collection}"] & live_action, pf["year"], "year"):
             row["collection"] = collection
             by_year.append(row)
     write_csv(intermediate_dir / "gender_rate_diff_by_year.csv", by_year)
@@ -385,7 +386,7 @@ def main():
     by_decade = []
     decade = np.floor(pf["year"] / 10) * 10
     for collection in ("popular", "prestige", "indie"):
-        for row in paired_gender_rates(pf, pf[f"is_{collection}"], decade, "decade"):
+        for row in paired_gender_rates(pf, pf[f"is_{collection}"] & live_action, decade, "decade"):
             row["collection"] = collection
             by_decade.append(row)
     write_csv(intermediate_dir / "gender_rate_diff_by_decade.csv", by_decade)

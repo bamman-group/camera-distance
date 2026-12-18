@@ -27,8 +27,8 @@ conda activate shot-distance
 
 ```bash
 cd analysis/data
-curl -O http://yosemite.ischool.berkeley.edu/david/distance/shot_distance.tar.gz
-curl -O http://yosemite.ischool.berkeley.edu/david/distance/recognition_output.tar.gz
+curl -O https://yosemite.ischool.berkeley.edu/david/distance/shot_distance.tar.gz
+curl -O https://yosemite.ischool.berkeley.edu/david/distance/recognition_output.tar.gz
 tar xzf shot_distance.tar.gz
 tar xzf recognition_output.tar.gz
 ```
@@ -112,14 +112,16 @@ python3 camera_distance_tests.py    # before/after comparison of shot-distance p
 ```
 
 
-## 5. Digitization counts
+## 5. Acquisition and digitization counts
 
 ```bash
 cd analysis/scripts
 python3 04_digitization_by_year.py
+python3 09_acquisition_rates.py
+Rscript 09_acquisition_rates.R
 ```
 
-Produces a chart of the number of digitized movies per year, one per collection, from `movie_collections.py`'s metadata.
+Produces a chart of the number of digitized movies per year, one per collection, from `movie_collections.py`'s metadata, along with an analogous chart for each collection's acquisition rate.
 
 `count_category_movies.py` (same directory) prints the popular/prestige/indie counts and per-file join stats to stdout, using the same `movie_collections.py` logic.
 
